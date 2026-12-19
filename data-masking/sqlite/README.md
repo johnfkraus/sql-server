@@ -2,6 +2,14 @@
 
 ## Prompt
 
+I am a database administrator using MS SQL Server.  I develop in two environments.  One environment is unclassified, the other is secret.  I have data in tables in the secret environment that I want to protect.
+
+But I need to develop and test in the unclassified environment.
+I need to somehow use the secret data in the unclassified environment for development and testing
+
+The primary table I want to protect is one that associates the name of a corporation with a field office.
+Field offices are identified by the name of the US city where they are located.  There are about 65 field offices and about 1500 corporations.
+
 Field offices are identified by the name of the US city where they are located.
  There are about 65 field offices and about 1500 corporations.
 
@@ -18,6 +26,7 @@ To protect the real-world relationship between a corporation and a field office 
 If you only mask the IDs using the *same* secret key across both tables, someone with access to the real entity lists could still infer the relationship by analyzing cardinality (e.g., knowing which field office has the most corporations) or matching patterns. By using **different secret keys** for Field Offices and Corporations—and replacing real names with synthetic ones—you break the ability to correlate real-world identities while ensuring your `friends` table joins remain 100% consistent.
 
 ### How It Works
+
 1. **Separate Secret Keys:** Use `KEY_FIELD_OFFICE` for field offices and `KEY_CORPORATION` for corporations (stored securely in the classified environment).
 2. **Deterministic Hashing (HMAC):** Passing the same real `uniqueid` through HMAC with the same key always produces the exact same masked ID.
 3. **Preserving Relationship Changes:** When a corporation moves from Field Office A to Field Office B in the classified environment, re-running the masking script generates the *same* masked Corporation ID and the *same* masked Field Office B ID, allowing you to test the application's change functionality seamlessly.
